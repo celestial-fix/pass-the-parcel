@@ -78,9 +78,11 @@ const state = {
 };
 
 function loadBgVolume() {
-  const raw = Number(localStorage.getItem(BG_VOLUME_KEY));
-  if (!Number.isFinite(raw)) return BG_VOLUME_DEFAULT;
-  return Math.min(1, Math.max(0, raw));
+  const raw = localStorage.getItem(BG_VOLUME_KEY);
+  if (raw === null || raw === "") return BG_VOLUME_DEFAULT;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return BG_VOLUME_DEFAULT;
+  return Math.min(1, Math.max(0, value));
 }
 
 function loadSettings() {
