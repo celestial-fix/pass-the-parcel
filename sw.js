@@ -1,4 +1,4 @@
-const CACHE = "navidad-parcel-shell-v5";
+const CACHE = "navidad-parcel-shell-v6";
 const SHELL = [
   "./",
   "./index.html",

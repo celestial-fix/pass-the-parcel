@@ -53,6 +53,7 @@ const state = {
   roundIndex: 0,
   layersOpened: Number(sessionStorage.getItem(LAYERS_KEY) || "0"),
   songIndex: 0,
+  lastRoundStartSongIndex: -1,
   roundStartedAt: 0,
   stopAt: 0,
   holdStartedAt: 0,
@@ -612,6 +613,16 @@ function releaseWakeLock() {
   }
 }
 
+function pickRoundStartIndex() {
+  const n = state.songs.length;
+  if (n <= 1) return 0;
+  const avoid = state.lastRoundStartSongIndex;
+  if (avoid < 0 || avoid >= n) {
+    return Math.floor(Math.random() * n);
+  }
+  return (avoid + 1 + Math.floor(Math.random() * (n - 1))) % n;
+}
+
 function beginRound() {
   if (!state.songs.length) return;
   unlockAudio();
@@ -620,14 +631,16 @@ function beginRound() {
   state.stopAt = state.roundStartedAt + pickStopDelayMs();
   state.holdStartedAt = state.roundStartedAt;
   state.alarmArmedAt = state.roundStartedAt;
-  state.songIndex = 0;
+  const startIndex = pickRoundStartIndex();
+  state.lastRoundStartSongIndex = startIndex;
+  state.songIndex = startIndex;
   silenceAlarm();
   els.roundNumber.textContent = String(state.roundIndex);
   els.elapsed.textContent = "0:00";
   els.music.volume = 1;
   updateHoldUi(0);
   showScreen("playing");
-  playSongAt(0);
+  playSongAt(startIndex);
   requestWakeLock();
   clearInterval(state.tickId);
   state.tickId = setInterval(tick, 100);
@@ -665,6 +678,7 @@ function snapshot() {
     settings: { ...state.settings },
     songCount: state.songs.length,
     songIndex: state.songIndex,
+    lastRoundStartSongIndex: state.lastRoundStartSongIndex,
     currentSong: state.songs[state.songIndex] ? state.songs[state.songIndex].name : "",
     roundStartedAt: state.roundStartedAt,
     stopAt: state.stopAt,
