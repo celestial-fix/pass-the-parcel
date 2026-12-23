@@ -168,6 +168,10 @@ h2 {
   padding: 12px 16px 0;
 }
 
+body[data-screen="setup"] .bg-dock {
+  display: none;
+}
+
 .bg-toggle {
   margin-top: 0;
   font-size: 1rem;
@@ -178,6 +182,52 @@ h2 {
 .bg-toggle.is-on {
   border-color: rgba(240, 193, 74, 0.7);
   color: var(--gold);
+}
+
+.bg-now-playing {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.bg-transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bg-transport .btn {
+  flex: 1 1 6rem;
+  width: auto;
+  margin-top: 0;
+  min-height: 52px;
+  font-size: 1rem;
+}
+
+.bg-volume {
+  margin-bottom: 8px;
+}
+
+.bg-volume input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  min-height: 44px;
+}
+
+.bg-list .song-item {
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+}
+
+.bg-list .song-item.is-current {
+  border-color: rgba(240, 193, 74, 0.7);
+  background: rgba(240, 193, 74, 0.12);
 }
 
 .credits-sub {

@@ -2,9 +2,10 @@ const SETTINGS_KEY = "navidad-parcel-settings";
 const LAYERS_KEY = "navidad-parcel-layers";
 const LIBRARY_SEEDED_KEY = "navidad-parcel-round-library-v2";
 const BG_MUTED_KEY = "navidad-parcel-bg-muted";
+const BG_VOLUME_KEY = "navidad-parcel-bg-volume";
 const DB_NAME = "navidad-parcel";
 const DB_STORE = "songs";
-const BG_VOLUME = 0.35;
+const BG_VOLUME_DEFAULT = 0.35;
 
 const defaultSettings = {
   roundMin: 20,
@@ -34,6 +35,12 @@ const els = {
   music: document.getElementById("music"),
   bgMusic: document.getElementById("bg-music"),
   bgToggle: document.getElementById("bg-toggle"),
+  bgToggleSetup: document.getElementById("bg-toggle-setup"),
+  bgPrev: document.getElementById("bg-prev"),
+  bgNext: document.getElementById("bg-next"),
+  bgVolume: document.getElementById("bg-volume"),
+  bgNowPlaying: document.getElementById("bg-now-playing"),
+  bgList: document.getElementById("bg-list"),
   nowPlaying: document.getElementById("now-playing"),
   elapsed: document.getElementById("elapsed"),
   holdTime: document.getElementById("hold-time"),
@@ -53,6 +60,7 @@ const state = {
   roundIndex: 0,
   layersOpened: Number(sessionStorage.getItem(LAYERS_KEY) || "0"),
   songIndex: 0,
+  lastRoundStartSongIndex: -1,
   roundStartedAt: 0,
   stopAt: 0,
   holdStartedAt: 0,
@@ -65,8 +73,17 @@ const state = {
   objectUrls: new Map(),
   bgMuted: localStorage.getItem(BG_MUTED_KEY) !== "0",
   bgIndex: 0,
-  bgWanted: false
+  bgWanted: false,
+  bgVolume: loadBgVolume()
 };
+
+function loadBgVolume() {
+  const raw = localStorage.getItem(BG_VOLUME_KEY);
+  if (raw === null || raw === "") return BG_VOLUME_DEFAULT;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return BG_VOLUME_DEFAULT;
+  return Math.min(1, Math.max(0, value));
+}
 
 function loadSettings() {
   try {
@@ -429,22 +446,90 @@ function bgBlocked() {
   return state.screen === "playing" || state.alarming;
 }
 
-function renderBgToggle() {
-  const wanted = !state.bgMuted && state.bgWanted;
-  els.bgToggle.setAttribute("aria-pressed", wanted ? "true" : "false");
-  let label = "Música de ambiente: silenciada";
-  if (wanted && bgBlocked()) label = "Música de ambiente: en pausa";
-  else if (wanted) label = "Música de ambiente: sonando";
-  els.bgToggle.textContent = label;
-  els.bgToggle.classList.toggle("is-on", wanted);
+function bgWantedPlaying() {
+  return !state.bgMuted && state.bgWanted;
 }
 
-function playBackgroundTrack(index) {
+function currentBgTrack() {
+  if (!BACKGROUND_LIBRARY.length) return null;
+  const index = ((state.bgIndex % BACKGROUND_LIBRARY.length) + BACKGROUND_LIBRARY.length) % BACKGROUND_LIBRARY.length;
+  return BACKGROUND_LIBRARY[index];
+}
+
+function applyBgVolume() {
+  els.bgMusic.volume = state.bgVolume;
+  if (els.bgVolume) els.bgVolume.value = String(Math.round(state.bgVolume * 100));
+}
+
+function renderBgToggle() {
+  const wanted = bgWantedPlaying();
+  let dockLabel = "Reproducir música de ambiente";
+  let setupLabel = "Reproducir";
+  if (wanted && bgBlocked()) {
+    dockLabel = "Música de ambiente en pausa (se reanuda después)";
+    setupLabel = "En pausa";
+  } else if (wanted) {
+    dockLabel = "Pausar música de ambiente";
+    setupLabel = "Pausar";
+  }
+  [els.bgToggle, els.bgToggleSetup].forEach((button) => {
+    if (!button) return;
+    button.setAttribute("aria-pressed", wanted ? "true" : "false");
+    button.classList.toggle("is-on", wanted);
+  });
+  if (els.bgToggle) els.bgToggle.textContent = dockLabel;
+  if (els.bgToggleSetup) els.bgToggleSetup.textContent = setupLabel;
+}
+
+function renderBgPlayer() {
+  const track = currentBgTrack();
+  if (els.bgNowPlaying) {
+    els.bgNowPlaying.textContent = track
+      ? (track.artist ? `${track.title} · ${track.artist}` : track.title)
+      : "Ningún villancico seleccionado";
+  }
+  if (els.bgList) {
+    const buttons = els.bgList.querySelectorAll("[data-bg-index]");
+    buttons.forEach((button) => {
+      const index = Number(button.getAttribute("data-bg-index"));
+      button.classList.toggle("is-current", index === state.bgIndex);
+      button.setAttribute("aria-current", index === state.bgIndex ? "true" : "false");
+    });
+  }
+  applyBgVolume();
+  renderBgToggle();
+}
+
+function renderBgList() {
+  if (!els.bgList) return;
+  els.bgList.innerHTML = "";
+  BACKGROUND_LIBRARY.forEach((track, index) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "song-item";
+    button.dataset.bgIndex = String(index);
+    const name = document.createElement("div");
+    name.className = "song-name";
+    name.textContent = track.artist
+      ? `${index + 1}. ${track.title} · ${track.artist}`
+      : `${index + 1}. ${track.title}`;
+    button.append(name);
+    button.addEventListener("click", () => selectBackgroundTrack(index, true));
+    item.append(button);
+    els.bgList.append(item);
+  });
+  renderBgPlayer();
+}
+
+function playBackgroundTrack(index, autoplay) {
   if (!BACKGROUND_LIBRARY.length) return;
   state.bgIndex = ((index % BACKGROUND_LIBRARY.length) + BACKGROUND_LIBRARY.length) % BACKGROUND_LIBRARY.length;
   const track = BACKGROUND_LIBRARY[state.bgIndex];
   els.bgMusic.src = track.file;
-  els.bgMusic.volume = BG_VOLUME;
+  applyBgVolume();
+  renderBgPlayer();
+  if (!autoplay) return;
   const playPromise = els.bgMusic.play();
   if (playPromise && typeof playPromise.catch === "function") {
     playPromise.catch(() => {});
@@ -452,30 +537,34 @@ function playBackgroundTrack(index) {
 }
 
 function syncBackgroundPlayback() {
+  applyBgVolume();
   if (state.bgMuted || !state.bgWanted || bgBlocked()) {
     if (!els.bgMusic.paused) els.bgMusic.pause();
-    renderBgToggle();
+    renderBgPlayer();
     return;
   }
-  els.bgMusic.volume = BG_VOLUME;
   if (!els.bgMusic.src) {
-    playBackgroundTrack(state.bgIndex);
+    playBackgroundTrack(state.bgIndex, true);
   } else if (els.bgMusic.paused) {
     const playPromise = els.bgMusic.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {});
     }
   }
-  renderBgToggle();
+  renderBgPlayer();
+}
+
+function enableBackgroundWanted() {
+  state.bgMuted = false;
+  state.bgWanted = true;
+  localStorage.setItem(BG_MUTED_KEY, "0");
 }
 
 function toggleBackgroundMusic() {
   unlockAudio();
   if (state.bgMuted || !state.bgWanted) {
-    state.bgMuted = false;
-    state.bgWanted = true;
-    localStorage.setItem(BG_MUTED_KEY, "0");
-    if (!els.bgMusic.src) playBackgroundTrack(0);
+    enableBackgroundWanted();
+    if (!els.bgMusic.src) playBackgroundTrack(state.bgIndex, false);
     syncBackgroundPlayback();
     return;
   }
@@ -483,12 +572,33 @@ function toggleBackgroundMusic() {
   state.bgWanted = false;
   localStorage.setItem(BG_MUTED_KEY, "1");
   els.bgMusic.pause();
-  renderBgToggle();
+  renderBgPlayer();
+}
+
+function selectBackgroundTrack(index, play) {
+  unlockAudio();
+  if (play) enableBackgroundWanted();
+  const shouldPlay = play && bgWantedPlaying() && !bgBlocked();
+  playBackgroundTrack(index, shouldPlay);
+  if (play) syncBackgroundPlayback();
+  else renderBgPlayer();
+}
+
+function stepBackgroundTrack(delta) {
+  if (!BACKGROUND_LIBRARY.length) return;
+  selectBackgroundTrack(state.bgIndex + delta, true);
+}
+
+function onBgVolumeInput() {
+  const value = Number(els.bgVolume.value);
+  state.bgVolume = Number.isFinite(value) ? Math.min(1, Math.max(0, value / 100)) : BG_VOLUME_DEFAULT;
+  localStorage.setItem(BG_VOLUME_KEY, String(state.bgVolume));
+  applyBgVolume();
 }
 
 function onBackgroundEnded() {
   if (state.bgMuted || !state.bgWanted || bgBlocked()) return;
-  playBackgroundTrack(state.bgIndex + 1);
+  playBackgroundTrack(state.bgIndex + 1, true);
 }
 
 function playSongAt(index) {
@@ -612,6 +722,16 @@ function releaseWakeLock() {
   }
 }
 
+function pickRoundStartIndex() {
+  const n = state.songs.length;
+  if (n <= 1) return 0;
+  const avoid = state.lastRoundStartSongIndex;
+  if (avoid < 0 || avoid >= n) {
+    return Math.floor(Math.random() * n);
+  }
+  return (avoid + 1 + Math.floor(Math.random() * (n - 1))) % n;
+}
+
 function beginRound() {
   if (!state.songs.length) return;
   unlockAudio();
@@ -620,14 +740,16 @@ function beginRound() {
   state.stopAt = state.roundStartedAt + pickStopDelayMs();
   state.holdStartedAt = state.roundStartedAt;
   state.alarmArmedAt = state.roundStartedAt;
-  state.songIndex = 0;
+  const startIndex = pickRoundStartIndex();
+  state.lastRoundStartSongIndex = startIndex;
+  state.songIndex = startIndex;
   silenceAlarm();
   els.roundNumber.textContent = String(state.roundIndex);
   els.elapsed.textContent = "0:00";
   els.music.volume = 1;
   updateHoldUi(0);
   showScreen("playing");
-  playSongAt(0);
+  playSongAt(startIndex);
   requestWakeLock();
   clearInterval(state.tickId);
   state.tickId = setInterval(tick, 100);
@@ -646,17 +768,15 @@ function finishRound(aborted) {
       sessionStorage.setItem(LAYERS_KEY, String(state.layersOpened));
     }
     els.stoppedTitle.textContent = state.settings.stopRule === "out"
-      ? "Quien tiene el paquete queda fuera"
-      : "Quien tiene el paquete abre una capa";
+      ? "Quien tiene el regalo queda fuera"
+      : "Quien lo tiene se queda con el regalo";
     els.stoppedDetail.textContent = "La música se detuvo en un momento al azar. Nadie veía cuándo iba a parar.";
   } else {
     els.stoppedTitle.textContent = "Ronda terminada";
     els.stoppedDetail.textContent = "La ronda se detuvo a mano. Puedes ajustar los tiempos y seguir.";
   }
 
-  els.layerCount.textContent = state.settings.stopRule === "layer"
-    ? `Capas abiertas: ${state.layersOpened}`
-    : "";
+  els.layerCount.textContent = "";
   applySettingsToForm();
   showScreen("stopped");
 }
@@ -667,6 +787,7 @@ function snapshot() {
     settings: { ...state.settings },
     songCount: state.songs.length,
     songIndex: state.songIndex,
+    lastRoundStartSongIndex: state.lastRoundStartSongIndex,
     currentSong: state.songs[state.songIndex] ? state.songs[state.songIndex].name : "",
     roundStartedAt: state.roundStartedAt,
     stopAt: state.stopAt,
@@ -678,6 +799,9 @@ function snapshot() {
     musicSrc: els.music.currentSrc || els.music.src,
     bgMuted: state.bgMuted,
     bgWanted: state.bgWanted,
+    bgVolume: state.bgVolume,
+    bgIndex: state.bgIndex,
+    bgTrack: currentBgTrack() ? currentBgTrack().title : "",
     bgPaused: els.bgMusic.paused,
     bgSrc: els.bgMusic.currentSrc || els.bgMusic.src,
     roundLibrarySize: ROUND_LIBRARY.length,
@@ -722,6 +846,10 @@ els.backSetup.addEventListener("click", () => {
 els.music.addEventListener("ended", onMusicEnded);
 els.bgMusic.addEventListener("ended", onBackgroundEnded);
 els.bgToggle.addEventListener("click", toggleBackgroundMusic);
+if (els.bgToggleSetup) els.bgToggleSetup.addEventListener("click", toggleBackgroundMusic);
+if (els.bgPrev) els.bgPrev.addEventListener("click", () => stepBackgroundTrack(-1));
+if (els.bgNext) els.bgNext.addEventListener("click", () => stepBackgroundTrack(1));
+if (els.bgVolume) els.bgVolume.addEventListener("input", onBgVolumeInput);
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && state.screen === "playing") {
@@ -733,7 +861,8 @@ bindSettings();
 applySettingsToForm();
 showScreen("setup");
 renderCredits();
-renderBgToggle();
+renderBgList();
+playBackgroundTrack(state.bgIndex, false);
 loadSongs().catch(() => {
   els.songCount.textContent = "No se pudieron leer las canciones guardadas";
 });

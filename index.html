@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b3d2e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>Pasa el paquete · Navidad</title>
+  <title>Pasa el regalo · Navidad</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
@@ -17,16 +17,36 @@
 
   <div class="bg-dock" aria-label="Música de ambiente">
     <button id="bg-toggle" class="btn btn-ghost bg-toggle" type="button" aria-pressed="false">
-      Música de ambiente: silenciada
+      Reproducir música de ambiente
     </button>
   </div>
 
   <main id="setup" class="screen setup">
     <header class="hero">
       <p class="eyebrow">Navidad · heavenly.cl</p>
-      <h1>Pasa el paquete</h1>
+      <h1>Pasa el regalo</h1>
       <p class="lede">La biblioteca rápida de la ronda ya está lista. También puedes subir canciones, ajustar tiempos y darle a EMPEZAR cuando el grupo esté listo.</p>
     </header>
+
+    <section class="card bg-player" aria-labelledby="bg-heading">
+      <div class="card-head">
+        <h2 id="bg-heading">Música de ambiente</h2>
+        <p class="muted">Villancicos del sitio, aparte de las canciones de la ronda. Se puede oír durante la preparación.</p>
+      </div>
+      <p id="bg-now-playing" class="bg-now-playing" aria-live="polite">Ningún villancico seleccionado</p>
+      <div class="bg-transport" role="group" aria-label="Controles de ambiente">
+        <button id="bg-prev" class="btn btn-ghost bg-nav" type="button">Anterior</button>
+        <button id="bg-toggle-setup" class="btn btn-ghost bg-toggle" type="button" aria-pressed="false">
+          Reproducir
+        </button>
+        <button id="bg-next" class="btn btn-ghost bg-nav" type="button">Siguiente</button>
+      </div>
+      <label class="bg-volume field">
+        <span>Volumen de ambiente</span>
+        <input id="bg-volume" type="range" min="0" max="100" step="1" value="35">
+      </label>
+      <ol id="bg-list" class="song-list bg-list" aria-label="Música de ambiente"></ol>
+    </section>
 
     <section class="card" aria-labelledby="songs-heading">
       <div class="card-head">
@@ -57,18 +77,18 @@
           <input id="round-max" data-setting="roundMax" type="number" inputmode="numeric" min="1" max="3600" step="1">
         </label>
         <label class="field">
-          <span>Límite para pasar el paquete (segundos)</span>
+          <span>Límite para pasar el regalo (segundos)</span>
           <input id="hog-limit" data-setting="hogLimit" type="number" inputmode="numeric" min="1" max="600" step="1">
         </label>
         <label class="toggle">
           <input id="hog-enabled" data-setting="hogEnabled" type="checkbox">
-          <span>Alarma si alguien se queda con el paquete</span>
+          <span>Alarma si alguien se queda con el regalo</span>
         </label>
         <fieldset class="rule">
           <legend>Cuando se detiene la música</legend>
           <label class="toggle">
             <input type="radio" name="stop-rule" data-setting="stopRule" value="layer">
-            <span>Quien lo tiene abre una capa</span>
+            <span>Quien lo tiene se queda con el regalo</span>
           </label>
           <label class="toggle">
             <input type="radio" name="stop-rule" data-setting="stopRule" value="out">
@@ -93,7 +113,7 @@
   </main>
 
   <section id="play" class="screen play" hidden>
-    <div id="play-area" class="play-area" role="button" tabindex="0" aria-label="Zona de juego: toca para marcar que el paquete pasó">
+    <div id="play-area" class="play-area" role="button" tabindex="0" aria-label="Zona de juego: toca para marcar que el regalo pasó">
       <p class="eyebrow">Ronda <span id="round-number">1</span></p>
       <div class="parcel" aria-hidden="true">
         <div class="parcel-lid"></div>
@@ -105,18 +125,18 @@
       <p class="elapsed">Tiempo de ronda <strong id="elapsed">0:00</strong></p>
       <div id="hold-panel" class="hold-panel">
         <div class="hold-meta">
-          <span>Tiempo con el paquete</span>
+          <span>Tiempo con el regalo</span>
           <strong id="hold-time">0.0 s</strong>
         </div>
         <div class="hold-track" aria-hidden="true">
           <div id="hold-bar" class="hold-bar"></div>
         </div>
-        <p class="hint">Toca PASAR o esta zona cuando pases el paquete.</p>
+        <p class="hint">Toca PASAR o esta zona cuando pases el regalo.</p>
       </div>
     </div>
 
     <div id="alarm-banner" class="alarm-banner" hidden>
-      <p>¡Pásalo ya! Alguien se está quedando con el paquete.</p>
+      <p>¡Pásalo ya! Alguien se está quedando con el regalo.</p>
       <button id="stop-alarm" class="btn btn-gold" type="button">Silenciar alarma</button>
     </div>
 
@@ -126,7 +146,7 @@
 
   <section id="stopped" class="screen stopped" hidden>
     <p class="eyebrow">La música se detuvo</p>
-    <h2 id="stopped-title">Quien tiene el paquete abre una capa</h2>
+    <h2 id="stopped-title">Quien lo tiene se queda con el regalo</h2>
     <p id="stopped-detail" class="lede">La ronda terminó en un momento al azar dentro del tiempo configurado.</p>
     <p id="layer-count" class="layer-count"></p>
 
@@ -153,7 +173,7 @@
           <legend>Regla al detenerse</legend>
           <label class="toggle">
             <input type="radio" name="stop-rule-next" data-setting="stopRule" value="layer">
-            <span>Abre una capa</span>
+            <span>Se queda con el regalo</span>
           </label>
           <label class="toggle">
             <input type="radio" name="stop-rule-next" data-setting="stopRule" value="out">

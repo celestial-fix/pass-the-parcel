@@ -1,11 +1,11 @@
 # pass-the-parcel
 Pass-the-parcel music web app for navidad.heavenly.cl
 
-# Pasa el paquete
+# Pasa el regalo
 
-Juego estático de pasa el paquete para una fiesta de Navidad. Pensado para servirse después en `navidad.heavenly.cl`.
+Juego estático de pasa el regalo para una fiesta de Navidad. Pensado para servirse después en `navidad.heavenly.cl`.
 
-La app incluye una biblioteca rápida para las rondas y villancicos separados como música de ambiente del sitio. El anfitrión puede empezar una ronda sin subir nada, o añadir canciones desde el aparato, armar el orden y jugar. El botón grande dice **EMPEZAR** antes de la ronda y **PASAR** mientras suena la música. La música de la ronda se detiene en un momento al azar entre un mínimo y un máximo. Si alguien se queda demasiado tiempo con el paquete, suena una alarma. No hay login ni subida a un servidor: las canciones propias y los ajustes viven en el navegador.
+La app incluye una biblioteca rápida para las rondas y villancicos separados como música de ambiente del sitio. El anfitrión puede empezar una ronda sin subir nada, o añadir canciones desde el aparato, armar el orden y jugar. El botón grande dice **EMPEZAR** antes de la ronda y **PASAR** mientras suena la música. La música de la ronda se detiene en un momento al azar entre un mínimo y un máximo. Si alguien se queda demasiado tiempo con el regalo, suena una alarma. No hay login ni subida a un servidor: las canciones propias y los ajustes viven en el navegador.
 
 Los créditos de cada pista están en la app y en `CREDITS.md`.
 
@@ -16,8 +16,8 @@ Los créditos de cada pista están en la app y en `CREDITS.md`.
 3. Ajusta el mínimo y el máximo de la ronda, y el límite de acaparamiento.
 4. Opcional: activa la música de ambiente navideña con el control del sitio (se pausa sola durante la ronda y la alarma).
 5. Pulsa **EMPEZAR**. El navegador solo permite audio después de ese toque.
-6. Mientras suena la música, el paquete pasa de mano en mano. Cada pase se marca con **PASAR** o tocando la zona de juego.
-7. Cuando la música para, quien tiene el paquete abre una capa o queda fuera, según la regla elegida.
+6. Mientras suena la música, el regalo pasa de mano en mano. Cada pase se marca con **PASAR** o tocando la zona de juego.
+7. Cuando la música para, quien lo tiene se queda con el regalo o queda fuera, según la regla elegida.
 8. Cambia los tiempos si quieres y pulsa **EMPEZAR** otra vez.
 
 Si la ronda dura más que la lista, las canciones vuelven a empezar desde la primera.
@@ -30,12 +30,12 @@ Si la ronda dura más que la lista, las canciones vuelven a empezar desde la pri
 | Máximo de la ronda | La música se detiene en un instante al azar entre el mínimo y este máximo. |
 | Límite de acaparamiento | Si nadie marca un pase durante este tiempo, suena la alarma. |
 | Alarma de acaparamiento | Enciende o apaga esa alarma. |
-| Regla al detenerse | El texto de la pantalla final: abrir una capa o quedar fuera. |
+| Regla al detenerse | El texto de la pantalla final: se queda con el regalo o queda fuera. |
 | Música de ambiente | Reproduce o silencia los villancicos de fondo. Se pausa durante la ronda y la alarma. |
 
 Los ajustes se guardan en `localStorage`. Las canciones se guardan en IndexedDB.
 
-La alarma se genera con la Web Audio API: un tono cuadrado que oscila, distinto de la música. **Silenciar alarma** corta el sonido. **PASAR** o un toque en la zona de juego reinicia el temporizador y también corta la alarma. Si el paquete sigue en las mismas manos, la alarma puede volver a sonar tras otro intervalo completo.
+La alarma se genera con la Web Audio API: un tono cuadrado que oscila, distinto de la música. **Silenciar alarma** corta el sonido. **PASAR** o un toque en la zona de juego reinicia el temporizador y también corta la alarma. Si el regalo sigue en las mismas manos, la alarma puede volver a sonar tras otro intervalo completo.
 
 El momento exacto de la parada no se muestra durante la ronda.
 
