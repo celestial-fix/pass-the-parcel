@@ -28,6 +28,26 @@
       <p class="lede">La biblioteca rápida de la ronda ya está lista. También puedes subir canciones, ajustar tiempos y darle a EMPEZAR cuando el grupo esté listo.</p>
     </header>
 
+    <section class="card bg-player" aria-labelledby="bg-heading">
+      <div class="card-head">
+        <h2 id="bg-heading">Música de ambiente</h2>
+        <p class="muted">Villancicos del sitio, aparte de las canciones de la ronda. Se puede oír durante la preparación.</p>
+      </div>
+      <p id="bg-now-playing" class="bg-now-playing" aria-live="polite">Ningún villancico seleccionado</p>
+      <div class="bg-transport" role="group" aria-label="Controles de ambiente">
+        <button id="bg-prev" class="btn btn-ghost bg-nav" type="button">Anterior</button>
+        <button id="bg-toggle-setup" class="btn btn-ghost bg-toggle" type="button" aria-pressed="false">
+          Reproducir
+        </button>
+        <button id="bg-next" class="btn btn-ghost bg-nav" type="button">Siguiente</button>
+      </div>
+      <label class="bg-volume field">
+        <span>Volumen de ambiente</span>
+        <input id="bg-volume" type="range" min="0" max="100" step="1" value="35">
+      </label>
+      <ol id="bg-list" class="song-list bg-list" aria-label="Música de ambiente"></ol>
+    </section>
+
     <section class="card" aria-labelledby="songs-heading">
       <div class="card-head">
         <h2 id="songs-heading">Canciones de la ronda</h2>
