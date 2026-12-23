@@ -647,16 +647,14 @@ function finishRound(aborted) {
     }
     els.stoppedTitle.textContent = state.settings.stopRule === "out"
       ? "Quien tiene el regalo queda fuera"
-      : "Quien tiene el regalo abre una capa";
+      : "Quien lo tiene se queda con el regalo";
     els.stoppedDetail.textContent = "La música se detuvo en un momento al azar. Nadie veía cuándo iba a parar.";
   } else {
     els.stoppedTitle.textContent = "Ronda terminada";
     els.stoppedDetail.textContent = "La ronda se detuvo a mano. Puedes ajustar los tiempos y seguir.";
   }
 
-  els.layerCount.textContent = state.settings.stopRule === "layer"
-    ? `Capas abiertas: ${state.layersOpened}`
-    : "";
+  els.layerCount.textContent = "";
   applySettingsToForm();
   showScreen("stopped");
 }

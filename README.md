@@ -17,7 +17,7 @@ Los créditos de cada pista están en la app y en `CREDITS.md`.
 4. Opcional: activa la música de ambiente navideña con el control del sitio (se pausa sola durante la ronda y la alarma).
 5. Pulsa **EMPEZAR**. El navegador solo permite audio después de ese toque.
 6. Mientras suena la música, el regalo pasa de mano en mano. Cada pase se marca con **PASAR** o tocando la zona de juego.
-7. Cuando la música para, quien tiene el regalo abre una capa o queda fuera, según la regla elegida.
+7. Cuando la música para, quien lo tiene se queda con el regalo o queda fuera, según la regla elegida.
 8. Cambia los tiempos si quieres y pulsa **EMPEZAR** otra vez.
 
 Si la ronda dura más que la lista, las canciones vuelven a empezar desde la primera.
@@ -30,7 +30,7 @@ Si la ronda dura más que la lista, las canciones vuelven a empezar desde la pri
 | Máximo de la ronda | La música se detiene en un instante al azar entre el mínimo y este máximo. |
 | Límite de acaparamiento | Si nadie marca un pase durante este tiempo, suena la alarma. |
 | Alarma de acaparamiento | Enciende o apaga esa alarma. |
-| Regla al detenerse | El texto de la pantalla final: abrir una capa o quedar fuera. |
+| Regla al detenerse | El texto de la pantalla final: se queda con el regalo o queda fuera. |
 | Música de ambiente | Reproduce o silencia los villancicos de fondo. Se pausa durante la ronda y la alarma. |
 
 Los ajustes se guardan en `localStorage`. Las canciones se guardan en IndexedDB.
