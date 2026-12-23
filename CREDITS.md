@@ -25,7 +25,7 @@ Villancicos y música festiva para el fondo de la página. No se usan como músi
 
 ## Biblioteca rápida de la ronda
 
-Pistas rápidas y con ritmo para el pasa el paquete. Todas son CC0 1.0 según FreePD (catálogo freepd.com). La licencia se verificó en cada página de origen antes de incluir el archivo.
+Pistas rápidas y con ritmo para el pasa el regalo. Todas son CC0 1.0 según FreePD (catálogo freepd.com). La licencia se verificó en cada página de origen antes de incluir el archivo.
 
 | Título | Artista | Fuente | Licencia | Archivo | Tamaño | Tempo / sensación |
 | --- | --- | --- | --- | --- | --- | --- |

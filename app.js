@@ -432,9 +432,9 @@ function bgBlocked() {
 function renderBgToggle() {
   const wanted = !state.bgMuted && state.bgWanted;
   els.bgToggle.setAttribute("aria-pressed", wanted ? "true" : "false");
-  let label = "Música de ambiente: silenciada";
-  if (wanted && bgBlocked()) label = "Música de ambiente: en pausa";
-  else if (wanted) label = "Música de ambiente: sonando";
+  let label = "Reproducir música de ambiente";
+  if (wanted && bgBlocked()) label = "Música de ambiente en pausa (se reanuda después)";
+  else if (wanted) label = "Pausar música de ambiente";
   els.bgToggle.textContent = label;
   els.bgToggle.classList.toggle("is-on", wanted);
 }
@@ -646,8 +646,8 @@ function finishRound(aborted) {
       sessionStorage.setItem(LAYERS_KEY, String(state.layersOpened));
     }
     els.stoppedTitle.textContent = state.settings.stopRule === "out"
-      ? "Quien tiene el paquete queda fuera"
-      : "Quien tiene el paquete abre una capa";
+      ? "Quien tiene el regalo queda fuera"
+      : "Quien tiene el regalo abre una capa";
     els.stoppedDetail.textContent = "La música se detuvo en un momento al azar. Nadie veía cuándo iba a parar.";
   } else {
     els.stoppedTitle.textContent = "Ronda terminada";

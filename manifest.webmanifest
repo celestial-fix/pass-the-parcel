@@ -1,7 +1,7 @@
 {
-  "name": "Pasa el paquete",
-  "short_name": "Paquete",
-  "description": "Juego navideño de pasa el paquete con música, parada al azar y alarma de acaparamiento.",
+  "name": "Pasa el regalo",
+  "short_name": "Regalo",
+  "description": "Juego navideño de pasa el regalo con música, parada al azar y alarma de acaparamiento.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b3d2e",
