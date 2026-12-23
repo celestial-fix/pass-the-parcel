@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Paquete navideño">
+  <rect width="128" height="128" rx="28" fill="#0b3d2e"/>
+  <rect x="28" y="46" width="72" height="54" rx="8" fill="#f0c14a" stroke="#9e1830" stroke-width="4"/>
+  <rect x="24" y="34" width="80" height="20" rx="6" fill="#ffe08a" stroke="#9e1830" stroke-width="4"/>
+  <rect x="58" y="34" width="12" height="66" fill="#d7263d"/>
+  <circle cx="50" cy="30" r="12" fill="#d7263d"/>
+  <circle cx="78" cy="30" r="12" fill="#d7263d"/>
+</svg>

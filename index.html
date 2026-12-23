@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Pasa el paquete · Navidad</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="setup">
+  <div class="snow" aria-hidden="true"></div>
+
+  <main id="setup" class="screen setup">
+    <header class="hero">
+      <p class="eyebrow">Navidad · heavenly.cl</p>
+      <h1>Pasa el paquete</h1>
+      <p class="lede">La biblioteca navideña ya está lista. También puedes subir canciones, pasar el paquete y detenerte cuando el azar lo decida.</p>
+    </header>
+
+    <section class="card" aria-labelledby="songs-heading">
+      <div class="card-head">
+        <h2 id="songs-heading">Canciones</h2>
+        <p id="song-count" class="muted">Ninguna canción todavía</p>
+      </div>
+      <label class="btn btn-gold file-btn">
+        Subir canciones
+        <input id="song-input" type="file" accept="audio/*" multiple>
+      </label>
+      <p class="hint">La ronda puede empezar con la biblioteca incluida. Los archivos que subas se quedan en este aparato y no se envían a ningún servidor.</p>
+      <button id="restore-library" class="btn btn-ghost" type="button" hidden>Volver a la biblioteca</button>
+      <ol id="song-list" class="song-list"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="settings-heading">
+      <div class="card-head">
+        <h2 id="settings-heading">Ajustes de la ronda</h2>
+        <p class="muted">Se pueden cambiar entre rondas y quedan guardados en este navegador.</p>
+      </div>
+      <div class="settings-grid" data-settings-root="setup">
+        <label class="field">
+          <span>Mínimo de la ronda (segundos)</span>
+          <input id="round-min" data-setting="roundMin" type="number" inputmode="numeric" min="1" max="3600" step="1">
+        </label>
+        <label class="field">
+          <span>Máximo de la ronda (segundos)</span>
+          <input id="round-max" data-setting="roundMax" type="number" inputmode="numeric" min="1" max="3600" step="1">
+        </label>
+        <label class="field">
+          <span>Límite para pasar el paquete (segundos)</span>
+          <input id="hog-limit" data-setting="hogLimit" type="number" inputmode="numeric" min="1" max="600" step="1">
+        </label>
+        <label class="toggle">
+          <input id="hog-enabled" data-setting="hogEnabled" type="checkbox">
+          <span>Alarma si alguien se queda con el paquete</span>
+        </label>
+        <fieldset class="rule">
+          <legend>Cuando se detiene la música</legend>
+          <label class="toggle">
+            <input type="radio" name="stop-rule" data-setting="stopRule" value="layer">
+            <span>Quien lo tiene abre una capa</span>
+          </label>
+          <label class="toggle">
+            <input type="radio" name="stop-rule" data-setting="stopRule" value="out">
+            <span>Quien lo tiene queda fuera</span>
+          </label>
+        </fieldset>
+      </div>
+    </section>
+
+    <button id="start-round" class="btn btn-red btn-xl" type="button" disabled>Empezar ronda</button>
+
+    <section class="card" aria-labelledby="credits-heading">
+      <div class="card-head">
+        <h2 id="credits-heading">Créditos de la biblioteca</h2>
+        <p class="muted">Cada pista va con su intérprete, licencia y página de origen. Los archivos están incluidos en esta app y se convirtieron a MP3.</p>
+      </div>
+      <ol id="credits-list" class="credits-list"></ol>
+    </section>
+  </main>
+
+  <section id="play" class="screen play" hidden>
+    <div id="play-area" class="play-area" role="button" tabindex="0" aria-label="Zona de juego: toca para marcar que el paquete pasó">
+      <p class="eyebrow">Ronda <span id="round-number">1</span></p>
+      <div class="parcel" aria-hidden="true">
+        <div class="parcel-lid"></div>
+        <div class="parcel-box"></div>
+        <div class="parcel-ribbon"></div>
+        <div class="parcel-bow"></div>
+      </div>
+      <p id="now-playing" class="now-playing">Preparando música…</p>
+      <p class="elapsed">Tiempo de ronda <strong id="elapsed">0:00</strong></p>
+      <div id="hold-panel" class="hold-panel">
+        <div class="hold-meta">
+          <span>Tiempo con el paquete</span>
+          <strong id="hold-time">0.0 s</strong>
+        </div>
+        <div class="hold-track" aria-hidden="true">
+          <div id="hold-bar" class="hold-bar"></div>
+        </div>
+        <p class="hint">Toca esta zona o el botón Passed cuando pases el paquete.</p>
+      </div>
+    </div>
+
+    <div id="alarm-banner" class="alarm-banner" hidden>
+      <p>¡Pásalo ya! Alguien se está quedando con el paquete.</p>
+      <button id="stop-alarm" class="btn btn-gold" type="button">Silenciar alarma</button>
+    </div>
+
+    <button id="pass-btn" class="btn btn-gold btn-xl pass-btn" type="button">Passed</button>
+    <button id="abort-round" class="btn btn-ghost" type="button">Terminar ronda</button>
+  </section>
+
+  <section id="stopped" class="screen stopped" hidden>
+    <p class="eyebrow">La música se detuvo</p>
+    <h2 id="stopped-title">Quien tiene el paquete abre una capa</h2>
+    <p id="stopped-detail" class="lede">La ronda terminó en un momento al azar dentro del tiempo configurado.</p>
+    <p id="layer-count" class="layer-count"></p>
+
+    <section class="card compact" aria-labelledby="between-heading">
+      <h2 id="between-heading">Ajustes para la siguiente ronda</h2>
+      <div class="settings-grid" data-settings-root="stopped">
+        <label class="field">
+          <span>Mínimo (segundos)</span>
+          <input id="round-min-next" data-setting="roundMin" type="number" inputmode="numeric" min="1" max="3600" step="1">
+        </label>
+        <label class="field">
+          <span>Máximo (segundos)</span>
+          <input id="round-max-next" data-setting="roundMax" type="number" inputmode="numeric" min="1" max="3600" step="1">
+        </label>
+        <label class="field">
+          <span>Límite de acaparamiento (segundos)</span>
+          <input id="hog-limit-next" data-setting="hogLimit" type="number" inputmode="numeric" min="1" max="600" step="1">
+        </label>
+        <label class="toggle">
+          <input id="hog-enabled-next" data-setting="hogEnabled" type="checkbox">
+          <span>Alarma de acaparamiento</span>
+        </label>
+        <fieldset class="rule">
+          <legend>Regla al detenerse</legend>
+          <label class="toggle">
+            <input type="radio" name="stop-rule-next" data-setting="stopRule" value="layer">
+            <span>Abre una capa</span>
+          </label>
+          <label class="toggle">
+            <input type="radio" name="stop-rule-next" data-setting="stopRule" value="out">
+            <span>Queda fuera</span>
+          </label>
+        </fieldset>
+      </div>
+    </section>
+
+    <button id="next-round" class="btn btn-red btn-xl" type="button">Siguiente ronda</button>
+    <button id="back-setup" class="btn btn-ghost" type="button">Volver a las canciones</button>
+  </section>
+
+  <audio id="music" preload="auto" playsinline></audio>
+  <script src="library.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

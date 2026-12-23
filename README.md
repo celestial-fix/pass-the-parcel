@@ -1,2 +1,86 @@
 # pass-the-parcel
 Pass-the-parcel music web app for navidad.heavenly.cl
+
+# Pasa el paquete
+
+Juego estático de pasa el paquete para una fiesta de Navidad. Pensado para servirse después en `navidad.heavenly.cl`.
+
+La app incluye una biblioteca de villancicos y música festiva con licencia libre. El anfitrión puede empezar una ronda sin subir nada, o añadir canciones desde el aparato, armar el orden y jugar. La música suena en secuencia y se detiene en un momento al azar entre un mínimo y un máximo. Si alguien se queda demasiado tiempo con el paquete, suena una alarma. No hay login ni subida a un servidor: las canciones propias y los ajustes viven en el navegador.
+
+Los créditos de cada pista de la biblioteca están en la app y en `CREDITS.md`.
+
+## Cómo se juega
+
+1. Usa la biblioteca incluida, o sube archivos de audio desde el aparato.
+2. Reordena o quita canciones si hace falta.
+3. Ajusta el mínimo y el máximo de la ronda, y el límite de acaparamiento.
+4. Pulsa **Empezar ronda**. El navegador solo permite audio después de ese toque.
+5. Mientras suena la música, el paquete pasa de mano en mano. Cada pase se marca con el botón **Passed** o tocando la zona de juego.
+6. Cuando la música para, quien tiene el paquete abre una capa o queda fuera, según la regla elegida.
+7. Cambia los tiempos si quieres y empieza la siguiente ronda.
+
+Si la ronda dura más que la lista, las canciones vuelven a empezar desde la primera.
+
+## Ajustes
+
+| Ajuste | Qué hace |
+| --- | --- |
+| Mínimo de la ronda | La música no puede detenerse antes de este tiempo. |
+| Máximo de la ronda | La música se detiene en un instante al azar entre el mínimo y este máximo. |
+| Límite de acaparamiento | Si nadie marca un pase durante este tiempo, suena la alarma. |
+| Alarma de acaparamiento | Enciende o apaga esa alarma. |
+| Regla al detenerse | El texto de la pantalla final: abrir una capa o quedar fuera. |
+
+Los ajustes se guardan en `localStorage`. Las canciones se guardan en IndexedDB.
+
+La alarma se genera con la Web Audio API: un tono cuadrado que oscila, distinto de la música. **Silenciar alarma** corta el sonido. **Passed** o un toque en la zona de juego reinicia el temporizador y también corta la alarma. Si el paquete sigue en las mismas manos, la alarma puede volver a sonar tras otro intervalo completo.
+
+El momento exacto de la parada no se muestra durante la ronda.
+
+## Servir como archivos estáticos
+
+No hay paso de compilación. Copia el contenido de este directorio a la raíz del sitio.
+
+Con nginx, por ejemplo:
+
+```nginx
+server {
+    listen 80;
+    server_name navidad.heavenly.cl;
+
+    root /var/www/navidad;
+    index index.html;
+
+    location = /sw.js {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+
+El mismo bloque está en `nginx.conf`. Copia los archivos así:
+
+```bash
+sudo mkdir -p /var/www/navidad
+sudo cp -a index.html styles.css library.js app.js sw.js manifest.webmanifest icon.svg music CREDITS.md /var/www/navidad/
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Para una prueba local:
+
+```bash
+python3 -m http.server 8080
+```
+
+Luego abre `http://127.0.0.1:8080`. El service worker cachea la cáscara de la app y la biblioteca de música para usarla sin red después de la primera carga. Las canciones subidas siguen en IndexedDB de ese navegador.
+
+Hace falta HTTPS, o `localhost`, para el service worker y para que el audio se comporte igual que en el sitio publicado.
