@@ -1,4 +1,4 @@
-const BUILTIN_LIBRARY = [
+const BACKGROUND_LIBRARY = [
   {
     id: "lib-hark",
     title: "Hark! The Herald Angels Sing",
@@ -127,3 +127,177 @@ const BUILTIN_LIBRARY = [
     licenseNote: "Dedicada al dominio público con CC0 1.0."
   }
 ];
+
+const ROUND_LIBRARY = [
+  {
+    id: "round-wakka-wakka",
+    title: "Wakka Wakka",
+    artist: "Bryan Teoh",
+    file: "./music/rounds/wakka-wakka.mp3",
+    sourceUrl: "https://freepd.cn/music/track/wakka-wakka",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "persecución con saxo frenético",
+    bpm: 121
+  },
+  {
+    id: "round-going-bananas",
+    title: "Going Bananas",
+    artist: "Bryan Teoh",
+    file: "./music/rounds/going-bananas.mp3",
+    sourceUrl: "https://freepd.cn/music/track/going-bananas",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "energía juguetona",
+    bpm: 127
+  },
+  {
+    id: "round-managing-mischief",
+    title: "Managing Mischief",
+    artist: "Bryan Teoh",
+    file: "./music/rounds/managing-mischief.mp3",
+    sourceUrl: "https://freepd.cn/music/track/managing-mischief",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "travieso y furtivo",
+    bpm: 121
+  },
+  {
+    id: "round-holiday-weasel",
+    title: "Holiday Weasel",
+    artist: "Kevin MacLeod",
+    file: "./music/rounds/holiday-weasel.mp3",
+    sourceUrl: "https://freepd.cn/music/track/holiday-weasel",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "ritmo festivo (aprox. 146 BPM)",
+    bpm: 146
+  },
+  {
+    id: "round-krampuss-workshop",
+    title: "Krampus's Workshop",
+    artist: "Kevin MacLeod",
+    file: "./music/rounds/krampuss-workshop.mp3",
+    sourceUrl: "https://freepd.cn/music/track/krampus-s-workshop",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "taller travieso navideño",
+    bpm: 115
+  },
+  {
+    id: "round-comic-game-loop-mischief",
+    title: "Comic Game Loop - Mischief",
+    artist: "Kevin MacLeod",
+    file: "./music/rounds/comic-game-loop-mischief.mp3",
+    sourceUrl: "https://freepd.cn/music/track/comic-game-loop-mischief",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "bucle de persecución cómica",
+    bpm: 176
+  },
+  {
+    id: "round-bebop-for-joey",
+    title: "BeBop for Joey",
+    artist: "Kevin MacLeod",
+    file: "./music/rounds/bebop-for-joey.mp3",
+    sourceUrl: "https://freepd.cn/music/track/bebop-for-joey",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "groove cómico amenazante",
+    bpm: 167
+  },
+  {
+    id: "round-spring-chicken",
+    title: "Spring Chicken",
+    artist: "Bryan Teoh",
+    file: "./music/rounds/spring-chicken.mp3",
+    sourceUrl: "https://freepd.cn/music/track/spring-chicken",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "rebote brillante",
+    bpm: 167
+  },
+  {
+    id: "round-fright-night-twist",
+    title: "Fright Night Twist",
+    artist: "Bryan Teoh",
+    file: "./music/rounds/fright-night-twist.mp3",
+    sourceUrl: "https://freepd.cn/music/track/fright-night-twist",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "twist de suspenso",
+    bpm: 167
+  },
+  {
+    id: "round-city-run",
+    title: "City Run",
+    artist: "Rafael Krux",
+    file: "./music/rounds/city-run.mp3",
+    sourceUrl: "https://freepd.cn/music/track/city-run",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "persecución con batería (aprox. 160 BPM)",
+    bpm: 160
+  },
+  {
+    id: "round-bar-brawl",
+    title: "Bar Brawl",
+    artist: "Bryan Teoh",
+    file: "./music/rounds/bar-brawl.mp3",
+    sourceUrl: "https://freepd.cn/music/track/bar-brawl",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "romp céltica (aprox. 150 BPM)",
+    bpm: 150
+  },
+  {
+    id: "round-funshine",
+    title: "Funshine",
+    artist: "Kevin MacLeod",
+    file: "./music/rounds/funshine.mp3",
+    sourceUrl: "https://freepd.cn/music/track/funshine",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "moog y ukelele juguetones",
+    bpm: 94
+  },
+  {
+    id: "round-stereotype-news",
+    title: "Stereotype News",
+    artist: "Rafael Krux",
+    file: "./music/rounds/stereotype-news.mp3",
+    sourceUrl: "https://freepd.cn/music/track/stereotype-news",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "tema de noticias urgente",
+    bpm: 127
+  },
+  {
+    id: "round-and-just-like-that",
+    title: "And Just Like That",
+    artist: "Bryan Teoh",
+    file: "./music/rounds/and-just-like-that.mp3",
+    sourceUrl: "https://freepd.cn/music/track/and-just-like-that",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    licenseNote: "Publicada en FreePD (freepd.com) como CC0 1.0. Verificada en la página de origen.",
+    feel: "rebote brillante y juguetón",
+    bpm: 121
+  }
+];
+
+const BUILTIN_LIBRARY = ROUND_LIBRARY;
+const OLD_CHRISTMAS_LIBRARY_IDS = BACKGROUND_LIBRARY.map((track) => track.id);

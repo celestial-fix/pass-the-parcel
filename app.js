@@ -1,8 +1,10 @@
 const SETTINGS_KEY = "navidad-parcel-settings";
 const LAYERS_KEY = "navidad-parcel-layers";
-const LIBRARY_SEEDED_KEY = "navidad-parcel-library-seeded";
+const LIBRARY_SEEDED_KEY = "navidad-parcel-round-library-v2";
+const BG_MUTED_KEY = "navidad-parcel-bg-muted";
 const DB_NAME = "navidad-parcel";
 const DB_STORE = "songs";
+const BG_VOLUME = 0.35;
 
 const defaultSettings = {
   roundMin: 20,
@@ -20,15 +22,18 @@ const els = {
   songList: document.getElementById("song-list"),
   songCount: document.getElementById("song-count"),
   restoreLibrary: document.getElementById("restore-library"),
-  creditsList: document.getElementById("credits-list"),
-  startRound: document.getElementById("start-round"),
+  creditsBg: document.getElementById("credits-bg"),
+  creditsRound: document.getElementById("credits-round"),
+  mainAction: document.getElementById("main-action"),
+  mainActionPlay: document.getElementById("main-action-play"),
+  mainActionNext: document.getElementById("main-action-next"),
   playArea: document.getElementById("play-area"),
-  passBtn: document.getElementById("pass-btn"),
   stopAlarm: document.getElementById("stop-alarm"),
   abortRound: document.getElementById("abort-round"),
-  nextRound: document.getElementById("next-round"),
   backSetup: document.getElementById("back-setup"),
   music: document.getElementById("music"),
+  bgMusic: document.getElementById("bg-music"),
+  bgToggle: document.getElementById("bg-toggle"),
   nowPlaying: document.getElementById("now-playing"),
   elapsed: document.getElementById("elapsed"),
   holdTime: document.getElementById("hold-time"),
@@ -57,7 +62,10 @@ const state = {
   wakeLock: null,
   audioCtx: null,
   alarmNodes: null,
-  objectUrls: new Map()
+  objectUrls: new Map(),
+  bgMuted: localStorage.getItem(BG_MUTED_KEY) !== "0",
+  bgIndex: 0,
+  bgWanted: false
 };
 
 function loadSettings() {
@@ -172,25 +180,45 @@ function librarySong(track) {
   };
 }
 
-function libraryPlaylist() {
-  return BUILTIN_LIBRARY.map(librarySong);
+function roundPlaylist() {
+  return ROUND_LIBRARY.map(librarySong);
+}
+
+function migrateSongs(songs) {
+  const oldIds = new Set(OLD_CHRISTMAS_LIBRARY_IDS);
+  const roundIds = new Set(ROUND_LIBRARY.map((track) => track.id));
+  const hasOldChristmas = songs.some((song) => song.kind === "library" && oldIds.has(song.id));
+  const hasRound = songs.some((song) => song.kind === "library" && roundIds.has(song.id));
+  if (!hasOldChristmas && (hasRound || localStorage.getItem(LIBRARY_SEEDED_KEY) === "1")) {
+    return songs;
+  }
+  const uploads = songs.filter((song) => song.kind !== "library" || (!oldIds.has(song.id) && !roundIds.has(song.id)));
+  const keptRound = songs.filter((song) => song.kind === "library" && roundIds.has(song.id));
+  const present = new Set(keptRound.map((song) => song.id));
+  const missing = roundPlaylist().filter((song) => !present.has(song.id));
+  return missing.concat(keptRound, uploads);
 }
 
 async function loadSongs() {
   const rows = await dbRequest("readonly", (store) => store.getAll());
-  const songs = Array.isArray(rows) ? rows.slice() : [];
+  let songs = Array.isArray(rows) ? rows.slice() : [];
   songs.sort((a, b) => a.order - b.order);
-  if (!songs.length && localStorage.getItem(LIBRARY_SEEDED_KEY) !== "1") {
-    state.songs = libraryPlaylist();
+  const migrated = migrateSongs(songs);
+  const changed = migrated.length !== songs.length
+    || migrated.some((song, index) => song.id !== songs[index].id);
+  if (!migrated.length && localStorage.getItem(LIBRARY_SEEDED_KEY) !== "1") {
+    state.songs = roundPlaylist();
     localStorage.setItem(LIBRARY_SEEDED_KEY, "1");
     refreshObjectUrls();
     renderSongs();
     await persistSongs();
     return;
   }
-  state.songs = songs;
+  state.songs = migrated;
+  localStorage.setItem(LIBRARY_SEEDED_KEY, "1");
   refreshObjectUrls();
   renderSongs();
+  if (changed) await persistSongs();
 }
 
 function refreshObjectUrls() {
@@ -270,47 +298,52 @@ function renderSongs() {
     : count === 1
       ? "1 canción en la lista"
       : `${count} canciones en la lista`;
-  els.startRound.disabled = count === 0;
+  els.mainAction.disabled = count === 0;
   if (els.restoreLibrary) {
     const present = new Set(state.songs.filter((song) => song.kind === "library").map((song) => song.id));
-    els.restoreLibrary.hidden = BUILTIN_LIBRARY.every((track) => present.has(track.id));
+    els.restoreLibrary.hidden = ROUND_LIBRARY.every((track) => present.has(track.id));
   }
 }
 
+function appendCreditItem(list, track) {
+  const item = document.createElement("li");
+  const title = document.createElement("strong");
+  title.textContent = track.title;
+  const detail = document.createElement("span");
+  const feel = track.feel ? ` Sensación: ${track.feel}${track.bpm ? ` · ~${track.bpm} BPM` : ""}.` : "";
+  detail.textContent = `${track.artist}. ${track.license}.${feel} `;
+  const link = document.createElement("a");
+  link.href = track.sourceUrl;
+  link.rel = "noopener noreferrer";
+  link.target = "_blank";
+  link.textContent = "Fuente";
+  item.append(title, document.createElement("br"), detail, link);
+  if (track.licenseUrl) {
+    item.append(document.createTextNode(" · "));
+    const licenseLink = document.createElement("a");
+    licenseLink.href = track.licenseUrl;
+    licenseLink.rel = "noopener noreferrer";
+    licenseLink.target = "_blank";
+    licenseLink.textContent = track.license;
+    item.append(licenseLink);
+  }
+  list.append(item);
+}
+
 function renderCredits() {
-  if (!els.creditsList) return;
-  els.creditsList.innerHTML = "";
-  BUILTIN_LIBRARY.forEach((track) => {
-    const item = document.createElement("li");
-    const title = document.createElement("strong");
-    title.textContent = track.title;
-    const detail = document.createElement("span");
-    const license = track.licenseUrl
-      ? `${track.license}`
-      : track.license;
-    detail.textContent = `${track.artist}. ${license}. `;
-    const link = document.createElement("a");
-    link.href = track.sourceUrl;
-    link.rel = "noopener noreferrer";
-    link.target = "_blank";
-    link.textContent = "Fuente";
-    item.append(title, document.createElement("br"), detail, link);
-    if (track.licenseUrl) {
-      item.append(document.createTextNode(" · "));
-      const licenseLink = document.createElement("a");
-      licenseLink.href = track.licenseUrl;
-      licenseLink.rel = "noopener noreferrer";
-      licenseLink.target = "_blank";
-      licenseLink.textContent = track.license;
-      item.append(licenseLink);
-    }
-    els.creditsList.append(item);
-  });
+  if (els.creditsBg) {
+    els.creditsBg.innerHTML = "";
+    BACKGROUND_LIBRARY.forEach((track) => appendCreditItem(els.creditsBg, track));
+  }
+  if (els.creditsRound) {
+    els.creditsRound.innerHTML = "";
+    ROUND_LIBRARY.forEach((track) => appendCreditItem(els.creditsRound, track));
+  }
 }
 
 async function restoreLibrary() {
   const present = new Set(state.songs.map((song) => song.id));
-  const missing = libraryPlaylist().filter((song) => !present.has(song.id));
+  const missing = roundPlaylist().filter((song) => !present.has(song.id));
   if (!missing.length) return;
   state.songs = missing.concat(state.songs);
   localStorage.setItem(LIBRARY_SEEDED_KEY, "1");
@@ -365,6 +398,7 @@ function showScreen(name) {
   els.setup.hidden = name !== "setup";
   els.play.hidden = name !== "playing";
   els.stopped.hidden = name !== "stopped";
+  syncBackgroundPlayback();
 }
 
 function formatClock(ms) {
@@ -389,6 +423,72 @@ function unlockAudio() {
   if (state.audioCtx.state === "suspended") {
     state.audioCtx.resume();
   }
+}
+
+function bgBlocked() {
+  return state.screen === "playing" || state.alarming;
+}
+
+function renderBgToggle() {
+  const wanted = !state.bgMuted && state.bgWanted;
+  els.bgToggle.setAttribute("aria-pressed", wanted ? "true" : "false");
+  let label = "Música de ambiente: silenciada";
+  if (wanted && bgBlocked()) label = "Música de ambiente: en pausa";
+  else if (wanted) label = "Música de ambiente: sonando";
+  els.bgToggle.textContent = label;
+  els.bgToggle.classList.toggle("is-on", wanted);
+}
+
+function playBackgroundTrack(index) {
+  if (!BACKGROUND_LIBRARY.length) return;
+  state.bgIndex = ((index % BACKGROUND_LIBRARY.length) + BACKGROUND_LIBRARY.length) % BACKGROUND_LIBRARY.length;
+  const track = BACKGROUND_LIBRARY[state.bgIndex];
+  els.bgMusic.src = track.file;
+  els.bgMusic.volume = BG_VOLUME;
+  const playPromise = els.bgMusic.play();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {});
+  }
+}
+
+function syncBackgroundPlayback() {
+  if (state.bgMuted || !state.bgWanted || bgBlocked()) {
+    if (!els.bgMusic.paused) els.bgMusic.pause();
+    renderBgToggle();
+    return;
+  }
+  els.bgMusic.volume = BG_VOLUME;
+  if (!els.bgMusic.src) {
+    playBackgroundTrack(state.bgIndex);
+  } else if (els.bgMusic.paused) {
+    const playPromise = els.bgMusic.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {});
+    }
+  }
+  renderBgToggle();
+}
+
+function toggleBackgroundMusic() {
+  unlockAudio();
+  if (state.bgMuted || !state.bgWanted) {
+    state.bgMuted = false;
+    state.bgWanted = true;
+    localStorage.setItem(BG_MUTED_KEY, "0");
+    if (!els.bgMusic.src) playBackgroundTrack(0);
+    syncBackgroundPlayback();
+    return;
+  }
+  state.bgMuted = true;
+  state.bgWanted = false;
+  localStorage.setItem(BG_MUTED_KEY, "1");
+  els.bgMusic.pause();
+  renderBgToggle();
+}
+
+function onBackgroundEnded() {
+  if (state.bgMuted || !state.bgWanted || bgBlocked()) return;
+  playBackgroundTrack(state.bgIndex + 1);
 }
 
 function playSongAt(index) {
@@ -433,6 +533,10 @@ function startAlarm() {
   state.alarming = true;
   document.body.dataset.alarm = "on";
   els.alarmBanner.hidden = false;
+  if (!els.music.paused) {
+    els.music.volume = 0.25;
+  }
+  syncBackgroundPlayback();
 }
 
 function stopAlarmNodes() {
@@ -450,6 +554,8 @@ function silenceAlarm() {
   document.body.dataset.alarm = "off";
   els.alarmBanner.hidden = true;
   state.alarmArmedAt = Date.now();
+  els.music.volume = 1;
+  syncBackgroundPlayback();
 }
 
 function passParcel() {
@@ -518,6 +624,7 @@ function beginRound() {
   silenceAlarm();
   els.roundNumber.textContent = String(state.roundIndex);
   els.elapsed.textContent = "0:00";
+  els.music.volume = 1;
   updateHoldUi(0);
   showScreen("playing");
   playSongAt(0);
@@ -568,7 +675,13 @@ function snapshot() {
     alarming: state.alarming,
     musicPaused: els.music.paused,
     musicTime: els.music.currentTime,
-    musicSrc: els.music.currentSrc || els.music.src
+    musicSrc: els.music.currentSrc || els.music.src,
+    bgMuted: state.bgMuted,
+    bgWanted: state.bgWanted,
+    bgPaused: els.bgMusic.paused,
+    bgSrc: els.bgMusic.currentSrc || els.bgMusic.src,
+    roundLibrarySize: ROUND_LIBRARY.length,
+    backgroundLibrarySize: BACKGROUND_LIBRARY.length
   };
 }
 
@@ -584,9 +697,9 @@ function onPlayAreaActivate(event) {
 
 els.songInput.addEventListener("change", onSongsChosen);
 els.restoreLibrary.addEventListener("click", restoreLibrary);
-els.startRound.addEventListener("click", beginRound);
-els.nextRound.addEventListener("click", beginRound);
-els.passBtn.addEventListener("click", (event) => {
+els.mainAction.addEventListener("click", beginRound);
+els.mainActionNext.addEventListener("click", beginRound);
+els.mainActionPlay.addEventListener("click", (event) => {
   event.stopPropagation();
   passParcel();
 });
@@ -607,6 +720,8 @@ els.backSetup.addEventListener("click", () => {
   showScreen("setup");
 });
 els.music.addEventListener("ended", onMusicEnded);
+els.bgMusic.addEventListener("ended", onBackgroundEnded);
+els.bgToggle.addEventListener("click", toggleBackgroundMusic);
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && state.screen === "playing") {
@@ -618,6 +733,7 @@ bindSettings();
 applySettingsToForm();
 showScreen("setup");
 renderCredits();
+renderBgToggle();
 loadSongs().catch(() => {
   els.songCount.textContent = "No se pudieron leer las canciones guardadas";
 });

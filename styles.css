@@ -153,6 +153,39 @@ h2 {
   margin-top: 8px;
 }
 
+.main-action {
+  min-height: 96px;
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bg-dock {
+  position: relative;
+  z-index: 5;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 12px 16px 0;
+}
+
+.bg-toggle {
+  margin-top: 0;
+  font-size: 1rem;
+  min-height: 48px;
+  background: rgba(7, 25, 16, 0.82);
+}
+
+.bg-toggle.is-on {
+  border-color: rgba(240, 193, 74, 0.7);
+  color: var(--gold);
+}
+
+.credits-sub {
+  margin: 18px 0 10px;
+  font-size: 1.05rem;
+  color: var(--gold);
+}
+
 .btn-gold {
   background: linear-gradient(180deg, #ffe08a, var(--gold) 45%, var(--gold-2));
   color: #3a2504;
@@ -403,12 +436,6 @@ h2 {
   transition: width 80ms linear;
 }
 
-.pass-btn {
-  min-height: 92px;
-  font-size: 2rem;
-  letter-spacing: 0.04em;
-}
-
 .alarm-banner {
   background: #7a1020;
   border: 2px solid #ffb3bd;
@@ -454,7 +481,8 @@ body[data-alarm="on"] .play-area {
   font-size: 1.15rem;
 }
 
-#music {
+#music,
+#bg-music {
   display: none;
 }
 

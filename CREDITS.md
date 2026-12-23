@@ -1,6 +1,10 @@
-# Créditos de la biblioteca
+# Créditos de la música
 
 Las pistas van incluidas en la app. No se enlazan en caliente desde otros sitios. Cada archivo se convirtió a MP3 a 96 kbps para que un teléfono lo cargue rápido. La licencia de origen no cambia.
+
+## Ambiente del sitio
+
+Villancicos y música festiva para el fondo de la página. No se usan como música de la ronda.
 
 | Título | Artista | Fuente | Licencia | Archivo | Tamaño |
 | --- | --- | --- | --- | --- | --- |
@@ -18,5 +22,26 @@ Las pistas van incluidas en la app. No se enlazan en caliente desde otros sitios
 | Pat-a-pan | United States Air Force Band Concert Band | https://commons.wikimedia.org/wiki/File:Pat-a-pan_-_Concert_Band_-_United_States_Air_Force_Band.mp3 | Public domain (obra del gobierno federal de EE. UU.) | music/pat-a-pan.mp3 | 516,956 bytes |
 | Auld Lang Syne | U.S. Army Band | https://commons.wikimedia.org/wiki/File:Auld_Lang_Syne_-_U.S._Army_Band.ogg | Public domain (obra del gobierno federal de EE. UU.) | music/auld-lang-syne.mp3 | 707,231 bytes |
 | Trois anges sont venus ce soir | GP Roberts | https://commons.wikimedia.org/wiki/File:Trois-anges-sont-venus-ce-soir.ogg | CC0 1.0 | music/trois-anges-sont-venus-ce-soir.mp3 | 764,910 bytes |
+
+## Biblioteca rápida de la ronda
+
+Pistas rápidas y con ritmo para el pasa el paquete. Todas son CC0 1.0 según FreePD (catálogo freepd.com). La licencia se verificó en cada página de origen antes de incluir el archivo.
+
+| Título | Artista | Fuente | Licencia | Archivo | Tamaño | Tempo / sensación |
+| --- | --- | --- | --- | --- | --- | --- |
+| Wakka Wakka | Bryan Teoh | https://freepd.cn/music/track/wakka-wakka | CC0 1.0 | music/rounds/wakka-wakka.mp3 | 1,460,680 bytes | ~121 BPM; persecución con saxo frenético |
+| Going Bananas | Bryan Teoh | https://freepd.cn/music/track/going-bananas | CC0 1.0 | music/rounds/going-bananas.mp3 | 1,688,261 bytes | ~127 BPM; energía juguetona |
+| Managing Mischief | Bryan Teoh | https://freepd.cn/music/track/managing-mischief | CC0 1.0 | music/rounds/managing-mischief.mp3 | 1,970,074 bytes | ~121 BPM; travieso y furtivo |
+| Holiday Weasel | Kevin MacLeod | https://freepd.cn/music/track/holiday-weasel | CC0 1.0 | music/rounds/holiday-weasel.mp3 | 1,531,972 bytes | ~146 BPM; ritmo festivo |
+| Krampus's Workshop | Kevin MacLeod | https://freepd.cn/music/track/krampus-s-workshop | CC0 1.0 | music/rounds/krampuss-workshop.mp3 | 1,609,089 bytes | ~115 BPM; taller travieso navideño |
+| Comic Game Loop - Mischief | Kevin MacLeod | https://freepd.cn/music/track/comic-game-loop-mischief | CC0 1.0 | music/rounds/comic-game-loop-mischief.mp3 | 513,972 bytes | ~176 BPM; bucle de persecución cómica |
+| BeBop for Joey | Kevin MacLeod | https://freepd.cn/music/track/bebop-for-joey | CC0 1.0 | music/rounds/bebop-for-joey.mp3 | 1,673,868 bytes | ~167 BPM; groove cómico amenazante |
+| Spring Chicken | Bryan Teoh | https://freepd.cn/music/track/spring-chicken | CC0 1.0 | music/rounds/spring-chicken.mp3 | 2,004,866 bytes | ~167 BPM; rebote brillante |
+| Fright Night Twist | Bryan Teoh | https://freepd.cn/music/track/fright-night-twist | CC0 1.0 | music/rounds/fright-night-twist.mp3 | 2,113,865 bytes | ~167 BPM; twist de suspenso |
+| City Run | Rafael Krux | https://freepd.cn/music/track/city-run | CC0 1.0 | music/rounds/city-run.mp3 | 446,111 bytes | ~160 BPM; persecución con batería |
+| Bar Brawl | Bryan Teoh | https://freepd.cn/music/track/bar-brawl | CC0 1.0 | music/rounds/bar-brawl.mp3 | 1,472,276 bytes | ~150 BPM; romp céltica |
+| Funshine | Kevin MacLeod | https://freepd.cn/music/track/funshine | CC0 1.0 | music/rounds/funshine.mp3 | 2,942,083 bytes | ~94 BPM; moog y ukelele juguetones |
+| Stereotype News | Rafael Krux | https://freepd.cn/music/track/stereotype-news | CC0 1.0 | music/rounds/stereotype-news.mp3 | 789,172 bytes | ~127 BPM; tema de noticias urgente |
+| And Just Like That | Bryan Teoh | https://freepd.cn/music/track/and-just-like-that | CC0 1.0 | music/rounds/and-just-like-that.mp3 | 1,372,602 bytes | ~121 BPM; rebote brillante y juguetón |
 
 La página de origen de cada pista declara la licencia usada aquí. Las obras del gobierno federal de Estados Unidos están en el dominio público en Estados Unidos. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

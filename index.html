@@ -15,24 +15,30 @@
 <body data-screen="setup">
   <div class="snow" aria-hidden="true"></div>
 
+  <div class="bg-dock" aria-label="Música de ambiente">
+    <button id="bg-toggle" class="btn btn-ghost bg-toggle" type="button" aria-pressed="false">
+      Música de ambiente: silenciada
+    </button>
+  </div>
+
   <main id="setup" class="screen setup">
     <header class="hero">
       <p class="eyebrow">Navidad · heavenly.cl</p>
       <h1>Pasa el paquete</h1>
-      <p class="lede">La biblioteca navideña ya está lista. También puedes subir canciones, pasar el paquete y detenerte cuando el azar lo decida.</p>
+      <p class="lede">La biblioteca rápida de la ronda ya está lista. También puedes subir canciones, ajustar tiempos y darle a EMPEZAR cuando el grupo esté listo.</p>
     </header>
 
     <section class="card" aria-labelledby="songs-heading">
       <div class="card-head">
-        <h2 id="songs-heading">Canciones</h2>
+        <h2 id="songs-heading">Canciones de la ronda</h2>
         <p id="song-count" class="muted">Ninguna canción todavía</p>
       </div>
       <label class="btn btn-gold file-btn">
         Subir canciones
         <input id="song-input" type="file" accept="audio/*" multiple>
       </label>
-      <p class="hint">La ronda puede empezar con la biblioteca incluida. Los archivos que subas se quedan en este aparato y no se envían a ningún servidor.</p>
-      <button id="restore-library" class="btn btn-ghost" type="button" hidden>Volver a la biblioteca</button>
+      <p class="hint">La ronda usa pistas rápidas incluidas. Los villancicos suenan solo como ambiente del sitio. Los archivos que subas se quedan en este aparato y no se envían a ningún servidor.</p>
+      <button id="restore-library" class="btn btn-ghost" type="button" hidden>Volver a la biblioteca rápida</button>
       <ol id="song-list" class="song-list"></ol>
     </section>
 
@@ -72,14 +78,17 @@
       </div>
     </section>
 
-    <button id="start-round" class="btn btn-red btn-xl" type="button" disabled>Empezar ronda</button>
+    <button id="main-action" class="btn btn-red btn-xl main-action" type="button" disabled>EMPEZAR</button>
 
     <section class="card" aria-labelledby="credits-heading">
       <div class="card-head">
-        <h2 id="credits-heading">Créditos de la biblioteca</h2>
-        <p class="muted">Cada pista va con su intérprete, licencia y página de origen. Los archivos están incluidos en esta app y se convirtieron a MP3.</p>
+        <h2 id="credits-heading">Créditos de la música</h2>
+        <p class="muted">Ambiente navideño y biblioteca rápida de la ronda, cada una con intérprete, licencia y página de origen. Los archivos están incluidos en esta app y se convirtieron a MP3.</p>
       </div>
-      <ol id="credits-list" class="credits-list"></ol>
+      <h3 class="credits-sub">Ambiente del sitio</h3>
+      <ol id="credits-bg" class="credits-list"></ol>
+      <h3 class="credits-sub">Biblioteca rápida de la ronda</h3>
+      <ol id="credits-round" class="credits-list"></ol>
     </section>
   </main>
 
@@ -102,7 +111,7 @@
         <div class="hold-track" aria-hidden="true">
           <div id="hold-bar" class="hold-bar"></div>
         </div>
-        <p class="hint">Toca esta zona o el botón Passed cuando pases el paquete.</p>
+        <p class="hint">Toca PASAR o esta zona cuando pases el paquete.</p>
       </div>
     </div>
 
@@ -111,7 +120,7 @@
       <button id="stop-alarm" class="btn btn-gold" type="button">Silenciar alarma</button>
     </div>
 
-    <button id="pass-btn" class="btn btn-gold btn-xl pass-btn" type="button">Passed</button>
+    <button id="main-action-play" class="btn btn-red btn-xl main-action" type="button">PASAR</button>
     <button id="abort-round" class="btn btn-ghost" type="button">Terminar ronda</button>
   </section>
 
@@ -154,11 +163,12 @@
       </div>
     </section>
 
-    <button id="next-round" class="btn btn-red btn-xl" type="button">Siguiente ronda</button>
+    <button id="main-action-next" class="btn btn-red btn-xl main-action" type="button">EMPEZAR</button>
     <button id="back-setup" class="btn btn-ghost" type="button">Volver a las canciones</button>
   </section>
 
   <audio id="music" preload="auto" playsinline></audio>
+  <audio id="bg-music" preload="auto" playsinline></audio>
   <script src="library.js"></script>
   <script src="app.js"></script>
 </body>
