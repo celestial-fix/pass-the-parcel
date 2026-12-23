@@ -1,4 +1,4 @@
-const CACHE = "navidad-parcel-shell-v2";
+const CACHE = "navidad-parcel-shell-v3";
 const SHELL = [
   "./",
   "./index.html",
@@ -20,7 +20,21 @@ const SHELL = [
   "./music/we-wish-you-a-merry-christmas.mp3",
   "./music/pat-a-pan.mp3",
   "./music/auld-lang-syne.mp3",
-  "./music/trois-anges-sont-venus-ce-soir.mp3"
+  "./music/trois-anges-sont-venus-ce-soir.mp3",
+  "./music/rounds/wakka-wakka.mp3",
+  "./music/rounds/going-bananas.mp3",
+  "./music/rounds/managing-mischief.mp3",
+  "./music/rounds/holiday-weasel.mp3",
+  "./music/rounds/krampuss-workshop.mp3",
+  "./music/rounds/comic-game-loop-mischief.mp3",
+  "./music/rounds/bebop-for-joey.mp3",
+  "./music/rounds/spring-chicken.mp3",
+  "./music/rounds/fright-night-twist.mp3",
+  "./music/rounds/city-run.mp3",
+  "./music/rounds/bar-brawl.mp3",
+  "./music/rounds/funshine.mp3",
+  "./music/rounds/stereotype-news.mp3",
+  "./music/rounds/and-just-like-that.mp3"
 ];
 
 self.addEventListener("install", (event) => {
