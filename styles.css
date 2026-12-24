@@ -353,6 +353,19 @@ body[data-screen="setup"] .bg-dock {
   font-weight: 800;
 }
 
+.song-actions button.song-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-variant-emoji: text;
+  font-feature-settings: "emoji" 0;
+}
+
 .settings-grid {
   display: grid;
   gap: 14px;

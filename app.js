@@ -34,6 +34,7 @@ const els = {
   backSetup: document.getElementById("back-setup"),
   music: document.getElementById("music"),
   bgMusic: document.getElementById("bg-music"),
+  preview: document.getElementById("preview"),
   bgToggle: document.getElementById("bg-toggle"),
   bgToggleSetup: document.getElementById("bg-toggle-setup"),
   bgPrev: document.getElementById("bg-prev"),
@@ -74,7 +75,8 @@ const state = {
   bgMuted: localStorage.getItem(BG_MUTED_KEY) !== "0",
   bgIndex: 0,
   bgWanted: false,
-  bgVolume: loadBgVolume()
+  bgVolume: loadBgVolume(),
+  previewSongId: null
 };
 
 function loadBgVolume() {
@@ -132,12 +134,17 @@ function applySettingsToForm() {
 
 function bindSettings() {
   document.querySelectorAll("[data-setting]").forEach((input) => {
-    input.addEventListener("change", onSettingChange);
-    input.addEventListener("input", onSettingChange);
+    if (input.type === "number") {
+      input.addEventListener("change", onSettingCommit);
+      input.addEventListener("blur", onSettingCommit);
+      return;
+    }
+    input.addEventListener("change", onSettingCommit);
+    input.addEventListener("input", onSettingCommit);
   });
 }
 
-function onSettingChange(event) {
+function onSettingCommit(event) {
   const input = event.currentTarget;
   const key = input.getAttribute("data-setting");
   if (input.type === "checkbox") {
@@ -284,6 +291,13 @@ function renderSongs() {
     const actions = document.createElement("div");
     actions.className = "song-actions";
 
+    const preview = document.createElement("button");
+    preview.type = "button";
+    preview.className = "song-preview bg-symbol";
+    preview.dataset.previewId = song.id;
+    setPreviewButtonContent(preview, state.previewSongId === song.id);
+    preview.addEventListener("click", () => togglePreview(song.id));
+
     const up = document.createElement("button");
     up.type = "button";
     up.textContent = "↑";
@@ -304,7 +318,7 @@ function renderSongs() {
     remove.setAttribute("aria-label", `Quitar ${song.name}`);
     remove.addEventListener("click", () => removeSong(index));
 
-    actions.append(up, down, remove);
+    actions.append(preview, up, down, remove);
     item.append(name, actions);
     els.songList.append(item);
   });
@@ -380,6 +394,8 @@ async function moveSong(index, delta) {
 }
 
 async function removeSong(index) {
+  const song = state.songs[index];
+  if (song && state.previewSongId === song.id) stopPreview();
   state.songs.splice(index, 1);
   refreshObjectUrls();
   renderSongs();
@@ -410,6 +426,7 @@ async function onSongsChosen(event) {
 }
 
 function showScreen(name) {
+  if (name !== "setup") stopPreview({ resumeBackground: false });
   state.screen = name;
   document.body.dataset.screen = name;
   els.setup.hidden = name !== "setup";
@@ -443,7 +460,65 @@ function unlockAudio() {
 }
 
 function bgBlocked() {
-  return state.screen === "playing" || state.alarming;
+  return state.screen === "playing" || state.alarming || Boolean(state.previewSongId);
+}
+
+function setPreviewButtonContent(button, playing) {
+  if (playing) {
+    const icon = document.createElement("span");
+    icon.className = "bg-pause-icon";
+    icon.setAttribute("aria-hidden", "true");
+    button.replaceChildren(icon);
+    button.setAttribute("aria-label", "Detener");
+  } else {
+    button.textContent = "▶";
+    button.setAttribute("aria-label", "Escuchar");
+  }
+}
+
+function updatePreviewButtons() {
+  els.songList.querySelectorAll("[data-preview-id]").forEach((button) => {
+    setPreviewButtonContent(button, button.dataset.previewId === state.previewSongId);
+  });
+}
+
+function stopPreview({ resumeBackground = true } = {}) {
+  const wasPreviewing = Boolean(state.previewSongId);
+  state.previewSongId = null;
+  if (els.preview) {
+    els.preview.pause();
+    els.preview.removeAttribute("src");
+    els.preview.load();
+  }
+  if (wasPreviewing) updatePreviewButtons();
+  if (wasPreviewing && resumeBackground) syncBackgroundPlayback();
+}
+
+function startPreview(songId) {
+  const song = state.songs.find((entry) => entry.id === songId);
+  if (!song) return;
+  unlockAudio();
+  if (state.previewSongId) stopPreview({ resumeBackground: false });
+  state.previewSongId = songId;
+  const url = song.kind === "library" ? song.src : state.objectUrls.get(song.id);
+  els.preview.src = url || "";
+  els.preview.volume = 1;
+  updatePreviewButtons();
+  syncBackgroundPlayback();
+  const playPromise = els.preview.play();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {
+      if (state.previewSongId === songId) stopPreview();
+    });
+  }
+}
+
+function togglePreview(songId) {
+  if (state.previewSongId === songId) {
+    stopPreview();
+    return;
+  }
+  startPreview(songId);
 }
 
 function bgWantedPlaying() {
@@ -742,6 +817,7 @@ function pickRoundStartIndex() {
 
 function beginRound() {
   if (!state.songs.length) return;
+  stopPreview({ resumeBackground: false });
   unlockAudio();
   state.roundIndex += 1;
   state.roundStartedAt = Date.now();
@@ -853,6 +929,7 @@ els.backSetup.addEventListener("click", () => {
 });
 els.music.addEventListener("ended", onMusicEnded);
 els.bgMusic.addEventListener("ended", onBackgroundEnded);
+els.preview.addEventListener("ended", () => stopPreview());
 els.bgToggle.addEventListener("click", toggleBackgroundMusic);
 if (els.bgToggleSetup) els.bgToggleSetup.addEventListener("click", toggleBackgroundMusic);
 if (els.bgPrev) els.bgPrev.addEventListener("click", () => stepBackgroundTrack(-1));
