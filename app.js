@@ -132,12 +132,17 @@ function applySettingsToForm() {
 
 function bindSettings() {
   document.querySelectorAll("[data-setting]").forEach((input) => {
-    input.addEventListener("change", onSettingChange);
-    input.addEventListener("input", onSettingChange);
+    if (input.type === "number") {
+      input.addEventListener("change", onSettingCommit);
+      input.addEventListener("blur", onSettingCommit);
+      return;
+    }
+    input.addEventListener("change", onSettingCommit);
+    input.addEventListener("input", onSettingCommit);
   });
 }
 
-function onSettingChange(event) {
+function onSettingCommit(event) {
   const input = event.currentTarget;
   const key = input.getAttribute("data-setting");
   if (input.type === "checkbox") {
