@@ -224,6 +224,7 @@ body[data-screen="setup"] .bg-dock {
   width: 1em;
   height: 1em;
   vertical-align: middle;
+  color: var(--cream);
 }
 
 .bg-pause-icon::before,
