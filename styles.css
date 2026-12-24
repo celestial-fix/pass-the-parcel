@@ -248,17 +248,26 @@ body[data-screen="setup"] .bg-dock {
 }
 
 .bg-list .song-item {
-  cursor: pointer;
   border: 1px solid transparent;
-  text-align: left;
-  font: inherit;
-  color: inherit;
   width: 100%;
 }
 
 .bg-list .song-item.is-current {
   border-color: rgba(240, 193, 74, 0.7);
   background: rgba(240, 193, 74, 0.12);
+}
+
+.bg-list .bg-track-select {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .credits-sub {

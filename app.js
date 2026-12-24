@@ -5,6 +5,8 @@ const BG_MUTED_KEY = "navidad-parcel-bg-muted";
 const BG_VOLUME_KEY = "navidad-parcel-bg-volume";
 const DB_NAME = "navidad-parcel";
 const DB_STORE = "songs";
+const DB_STORE_BG = "bg-songs";
+const DB_VERSION = 2;
 const BG_VOLUME_DEFAULT = 0.35;
 
 const defaultSettings = {
@@ -40,6 +42,7 @@ const els = {
   bgPrev: document.getElementById("bg-prev"),
   bgNext: document.getElementById("bg-next"),
   bgVolume: document.getElementById("bg-volume"),
+  bgSongInput: document.getElementById("bg-song-input"),
   bgNowPlaying: document.getElementById("bg-now-playing"),
   bgList: document.getElementById("bg-list"),
   nowPlaying: document.getElementById("now-playing"),
@@ -72,6 +75,8 @@ const state = {
   audioCtx: null,
   alarmNodes: null,
   objectUrls: new Map(),
+  bgUploads: [],
+  bgObjectUrls: new Map(),
   bgMuted: localStorage.getItem(BG_MUTED_KEY) !== "0",
   bgIndex: 0,
   bgWanted: false,
@@ -162,11 +167,14 @@ function onSettingCommit(event) {
 
 function openDb() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(DB_STORE)) {
         db.createObjectStore(DB_STORE, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(DB_STORE_BG)) {
+        db.createObjectStore(DB_STORE_BG, { keyPath: "id" });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -174,10 +182,10 @@ function openDb() {
   });
 }
 
-function dbRequest(mode, fn) {
+function dbRequest(storeName, mode, fn) {
   return openDb().then((db) => new Promise((resolve, reject) => {
-    const tx = db.transaction(DB_STORE, mode);
-    const store = tx.objectStore(DB_STORE);
+    const tx = db.transaction(storeName, mode);
+    const store = tx.objectStore(storeName);
     const req = fn(store);
     tx.oncomplete = () => {
       db.close();
@@ -224,7 +232,7 @@ function migrateSongs(songs) {
 }
 
 async function loadSongs() {
-  const rows = await dbRequest("readonly", (store) => store.getAll());
+  const rows = await dbRequest(DB_STORE, "readonly", (store) => store.getAll());
   let songs = Array.isArray(rows) ? rows.slice() : [];
   songs.sort((a, b) => a.order - b.order);
   const migrated = migrateSongs(songs);
@@ -268,11 +276,64 @@ async function persistSongs() {
     sourceUrl: song.sourceUrl || "",
     order: index
   }));
-  persistChain = persistChain.catch(() => {}).then(() => dbRequest("readwrite", (store) => {
+  persistChain = persistChain.catch(() => {}).then(() => dbRequest(DB_STORE, "readwrite", (store) => {
     store.clear();
     snapshotSongs.forEach((song) => store.put(song));
   }));
   await persistChain;
+}
+
+let persistBgChain = Promise.resolve();
+
+function refreshBgObjectUrls() {
+  const keep = new Set(state.bgUploads.map((song) => song.id));
+  for (const [id, url] of [...state.bgObjectUrls.entries()]) {
+    if (!keep.has(id)) {
+      URL.revokeObjectURL(url);
+      state.bgObjectUrls.delete(id);
+    }
+  }
+  for (const song of state.bgUploads) {
+    if (song.blob && !state.bgObjectUrls.has(song.id)) {
+      state.bgObjectUrls.set(song.id, URL.createObjectURL(song.blob));
+    }
+  }
+}
+
+async function persistBgUploads() {
+  const snapshot = state.bgUploads.map((song, index) => ({
+    id: song.id,
+    name: song.name,
+    artist: song.artist || "",
+    mime: song.mime,
+    blob: song.blob || null,
+    kind: "bg-upload",
+    order: index
+  }));
+  persistBgChain = persistBgChain.catch(() => {}).then(() => dbRequest(DB_STORE_BG, "readwrite", (store) => {
+    store.clear();
+    snapshot.forEach((song) => store.put(song));
+  }));
+  await persistBgChain;
+}
+
+async function loadBgUploads() {
+  const rows = await dbRequest(DB_STORE_BG, "readonly", (store) => store.getAll());
+  const uploads = Array.isArray(rows) ? rows.slice() : [];
+  uploads.sort((a, b) => a.order - b.order);
+  state.bgUploads = uploads.map((song) => ({
+    id: song.id,
+    name: song.name,
+    artist: song.artist || "",
+    mime: song.mime || "audio/mpeg",
+    kind: "bg-upload",
+    blob: song.blob || null
+  }));
+  refreshBgObjectUrls();
+  const playlist = bgPlaylist();
+  if (state.bgIndex >= playlist.length) state.bgIndex = 0;
+  renderBgList();
+  playBackgroundTrack(state.bgIndex, false);
 }
 
 function renderSongs() {
@@ -525,10 +586,29 @@ function bgWantedPlaying() {
   return !state.bgMuted && state.bgWanted;
 }
 
+function bgPlaylist() {
+  const library = BACKGROUND_LIBRARY.map((track) => ({
+    id: track.id,
+    title: track.title,
+    artist: track.artist,
+    kind: "library",
+    file: track.file
+  }));
+  const uploads = state.bgUploads.map((song) => ({
+    id: song.id,
+    title: song.name,
+    artist: song.artist || "",
+    kind: "bg-upload",
+    file: state.bgObjectUrls.get(song.id) || ""
+  }));
+  return library.concat(uploads);
+}
+
 function currentBgTrack() {
-  if (!BACKGROUND_LIBRARY.length) return null;
-  const index = ((state.bgIndex % BACKGROUND_LIBRARY.length) + BACKGROUND_LIBRARY.length) % BACKGROUND_LIBRARY.length;
-  return BACKGROUND_LIBRARY[index];
+  const playlist = bgPlaylist();
+  if (!playlist.length) return null;
+  const index = ((state.bgIndex % playlist.length) + playlist.length) % playlist.length;
+  return playlist[index];
 }
 
 function applyBgVolume() {
@@ -572,11 +652,10 @@ function renderBgPlayer() {
       : "Ningún villancico seleccionado";
   }
   if (els.bgList) {
-    const buttons = els.bgList.querySelectorAll("[data-bg-index]");
-    buttons.forEach((button) => {
-      const index = Number(button.getAttribute("data-bg-index"));
-      button.classList.toggle("is-current", index === state.bgIndex);
-      button.setAttribute("aria-current", index === state.bgIndex ? "true" : "false");
+    els.bgList.querySelectorAll("[data-bg-index]").forEach((row) => {
+      const index = Number(row.getAttribute("data-bg-index"));
+      row.classList.toggle("is-current", index === state.bgIndex);
+      row.setAttribute("aria-current", index === state.bgIndex ? "true" : "false");
     });
   }
   applyBgVolume();
@@ -586,30 +665,51 @@ function renderBgPlayer() {
 function renderBgList() {
   if (!els.bgList) return;
   els.bgList.innerHTML = "";
-  BACKGROUND_LIBRARY.forEach((track, index) => {
+  bgPlaylist().forEach((track, index) => {
     const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "song-item";
-    button.dataset.bgIndex = String(index);
+    const row = document.createElement("div");
+    row.className = "song-item";
+    row.dataset.bgIndex = String(index);
+
+    const select = document.createElement("button");
+    select.type = "button";
+    select.className = "bg-track-select";
     const name = document.createElement("div");
     name.className = "song-name";
     name.textContent = track.artist
       ? `${index + 1}. ${track.title} · ${track.artist}`
       : `${index + 1}. ${track.title}`;
-    button.append(name);
-    button.addEventListener("click", () => selectBackgroundTrack(index, true));
-    item.append(button);
+    select.append(name);
+    select.addEventListener("click", () => selectBackgroundTrack(index, true));
+    row.append(select);
+
+    if (track.kind === "bg-upload") {
+      const actions = document.createElement("div");
+      actions.className = "song-actions";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "✕";
+      remove.setAttribute("aria-label", `Quitar ${track.title}`);
+      remove.addEventListener("click", (event) => {
+        event.stopPropagation();
+        removeBgUpload(track.id);
+      });
+      actions.append(remove);
+      row.append(actions);
+    }
+
+    item.append(row);
     els.bgList.append(item);
   });
   renderBgPlayer();
 }
 
 function playBackgroundTrack(index, autoplay) {
-  if (!BACKGROUND_LIBRARY.length) return;
-  state.bgIndex = ((index % BACKGROUND_LIBRARY.length) + BACKGROUND_LIBRARY.length) % BACKGROUND_LIBRARY.length;
-  const track = BACKGROUND_LIBRARY[state.bgIndex];
-  els.bgMusic.src = track.file;
+  const playlist = bgPlaylist();
+  if (!playlist.length) return;
+  state.bgIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+  const track = playlist[state.bgIndex];
+  els.bgMusic.src = track.file || "";
   applyBgVolume();
   renderBgPlayer();
   if (!autoplay) return;
@@ -617,6 +717,65 @@ function playBackgroundTrack(index, autoplay) {
   if (playPromise && typeof playPromise.catch === "function") {
     playPromise.catch(() => {});
   }
+}
+
+async function onBgSongsChosen(event) {
+  const files = Array.from(event.target.files || []);
+  event.target.value = "";
+  for (const file of files) {
+    if (!file.type.startsWith("audio/") && !/\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name)) {
+      continue;
+    }
+    state.bgUploads.push({
+      id: crypto.randomUUID(),
+      name: file.name.replace(/\.[^.]+$/, ""),
+      artist: "",
+      mime: file.type || "audio/mpeg",
+      kind: "bg-upload",
+      blob: file
+    });
+  }
+  refreshBgObjectUrls();
+  renderBgList();
+  await persistBgUploads();
+}
+
+async function removeBgUpload(id) {
+  const playlist = bgPlaylist();
+  const removeIndex = playlist.findIndex((track) => track.id === id);
+  if (removeIndex < 0) return;
+  const uploadIndex = state.bgUploads.findIndex((song) => song.id === id);
+  if (uploadIndex < 0) return;
+
+  const wasCurrent = state.bgIndex === removeIndex;
+  const wasPlaying = wasCurrent && !els.bgMusic.paused;
+  const wanted = bgWantedPlaying();
+
+  state.bgUploads.splice(uploadIndex, 1);
+  refreshBgObjectUrls();
+
+  const nextPlaylist = bgPlaylist();
+  if (!nextPlaylist.length) {
+    state.bgIndex = 0;
+    els.bgMusic.pause();
+    els.bgMusic.removeAttribute("src");
+    els.bgMusic.load();
+    renderBgList();
+    await persistBgUploads();
+    return;
+  }
+
+  if (wasCurrent) {
+    const nextIndex = Math.min(removeIndex, nextPlaylist.length - 1);
+    const shouldPlay = wanted && wasPlaying && !bgBlocked();
+    playBackgroundTrack(nextIndex, shouldPlay);
+    if (wanted && !shouldPlay) renderBgPlayer();
+  } else if (state.bgIndex > removeIndex) {
+    state.bgIndex -= 1;
+  }
+
+  renderBgList();
+  await persistBgUploads();
 }
 
 function syncBackgroundPlayback() {
@@ -668,7 +827,7 @@ function selectBackgroundTrack(index, play) {
 }
 
 function stepBackgroundTrack(delta) {
-  if (!BACKGROUND_LIBRARY.length) return;
+  if (!bgPlaylist().length) return;
   selectBackgroundTrack(state.bgIndex + delta, true);
 }
 
@@ -888,8 +1047,10 @@ function snapshot() {
     bgTrack: currentBgTrack() ? currentBgTrack().title : "",
     bgPaused: els.bgMusic.paused,
     bgSrc: els.bgMusic.currentSrc || els.bgMusic.src,
+    bgUploadCount: state.bgUploads.length,
     roundLibrarySize: ROUND_LIBRARY.length,
-    backgroundLibrarySize: BACKGROUND_LIBRARY.length
+    backgroundLibrarySize: BACKGROUND_LIBRARY.length,
+    backgroundPlaylistSize: bgPlaylist().length
   };
 }
 
@@ -904,6 +1065,7 @@ function onPlayAreaActivate(event) {
 }
 
 els.songInput.addEventListener("change", onSongsChosen);
+if (els.bgSongInput) els.bgSongInput.addEventListener("change", onBgSongsChosen);
 els.restoreLibrary.addEventListener("click", restoreLibrary);
 els.mainAction.addEventListener("click", beginRound);
 els.mainActionNext.addEventListener("click", beginRound);
@@ -951,6 +1113,7 @@ playBackgroundTrack(state.bgIndex, false);
 loadSongs().catch(() => {
   els.songCount.textContent = "No se pudieron leer las canciones guardadas";
 });
+loadBgUploads().catch(() => {});
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
