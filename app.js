@@ -463,14 +463,12 @@ function applyBgVolume() {
 
 function renderBgToggle() {
   const wanted = bgWantedPlaying();
+  const playingVisible = wanted && !bgBlocked();
   let dockLabel = "Reproducir música de ambiente";
-  let setupLabel = "Reproducir";
   if (wanted && bgBlocked()) {
     dockLabel = "Música de ambiente en pausa (se reanuda después)";
-    setupLabel = "En pausa";
   } else if (wanted) {
     dockLabel = "Pausar música de ambiente";
-    setupLabel = "Pausar";
   }
   [els.bgToggle, els.bgToggleSetup].forEach((button) => {
     if (!button) return;
@@ -478,7 +476,10 @@ function renderBgToggle() {
     button.classList.toggle("is-on", wanted);
   });
   if (els.bgToggle) els.bgToggle.textContent = dockLabel;
-  if (els.bgToggleSetup) els.bgToggleSetup.textContent = setupLabel;
+  if (els.bgToggleSetup) {
+    els.bgToggleSetup.textContent = playingVisible ? "⏸" : "▶";
+    els.bgToggleSetup.setAttribute("aria-label", playingVisible ? "Pausar" : "Reproducir");
+  }
 }
 
 function renderBgPlayer() {

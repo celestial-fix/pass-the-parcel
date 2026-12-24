@@ -206,6 +206,16 @@ body[data-screen="setup"] .bg-dock {
   font-size: 1rem;
 }
 
+.bg-transport .bg-symbol {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif;
+  font-size: 1.65rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-variant-emoji: text;
+  font-feature-settings: "emoji" 0;
+}
+
 .bg-volume {
   margin-bottom: 8px;
 }
