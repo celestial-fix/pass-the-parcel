@@ -216,6 +216,27 @@ body[data-screen="setup"] .bg-dock {
   font-feature-settings: "emoji" 0;
 }
 
+.bg-pause-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28em;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  color: var(--cream);
+}
+
+.bg-pause-icon::before,
+.bg-pause-icon::after {
+  content: "";
+  display: block;
+  width: 0.22em;
+  height: 0.82em;
+  background: currentColor;
+  border-radius: 0.04em;
+}
+
 .bg-volume {
   margin-bottom: 8px;
 }

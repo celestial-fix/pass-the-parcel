@@ -477,7 +477,14 @@ function renderBgToggle() {
   });
   if (els.bgToggle) els.bgToggle.textContent = dockLabel;
   if (els.bgToggleSetup) {
-    els.bgToggleSetup.textContent = playingVisible ? "⏸" : "▶";
+    if (playingVisible) {
+      const icon = document.createElement("span");
+      icon.className = "bg-pause-icon";
+      icon.setAttribute("aria-hidden", "true");
+      els.bgToggleSetup.replaceChildren(icon);
+    } else {
+      els.bgToggleSetup.textContent = "▶";
+    }
     els.bgToggleSetup.setAttribute("aria-label", playingVisible ? "Pausar" : "Reproducir");
   }
 }
